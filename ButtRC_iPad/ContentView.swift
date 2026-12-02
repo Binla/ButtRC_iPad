@@ -6,6 +6,7 @@ struct ContentView: View {
     @State private var isRescueSwitch: Bool = false
     @State private var isGyroEnSwitch: Bool = false
     @State private var isAutoTrimSwitch: Bool = false
+    @State private var ch6Mode: Int = 0 // 0=MID(0°), 1=DOWN(-2.5°), 2=UP(+2.5°)
     @State private var thrPercent: Int = 0
 
     var body: some View {
@@ -145,6 +146,17 @@ struct ContentView: View {
                                 color: udp.isFlipMode ? .purple : .green
                             )
                         }
+                        // CH6 Center 三段俯仰基準偏置 (-2.5° / 0° / +2.5°)
+                        HStack(spacing: 8) {
+                            ch6SegmentButton(title: "⬇ -2.5°", mode: 1, activeColor: .orange)
+                            ch6SegmentButton(title: "CH6 0°", mode: 0, activeColor: .cyan)
+                            ch6SegmentButton(title: "⬆ +2.5°", mode: 2, activeColor: .green)
+                        }
+                        .padding(4)
+                        .background(Color.white.opacity(0.06))
+                        .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.cyan.opacity(0.3), lineWidth: 1))
+                        .clipShape(RoundedRectangle(cornerRadius: 12))
+
                         Text("請先連上飛控 Wi-Fi：Butterfly-FC (192.168.4.1)\n開機 10 秒內無接收機訊號即自動由 UDP 接管")
                             .font(.system(size: 13))
                             .multilineTextAlignment(.center)
@@ -195,6 +207,22 @@ struct ContentView: View {
             .foregroundColor(col)
             .overlay(Capsule().stroke(col, lineWidth: 1.5))
             .clipShape(Capsule())
+    }
+
+    private func ch6SegmentButton(title: String, mode: Int, activeColor: Color) -> some View {
+        let isSelected = (ch6Mode == mode)
+        return Button {
+            ch6Mode = mode
+            udp.ch6CenterMode = mode
+        } label: {
+            Text(title)
+                .font(.system(size: 13, weight: .bold))
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 8)
+                .background(isSelected ? activeColor.opacity(0.30) : Color.clear)
+                .foregroundColor(isSelected ? activeColor : .gray)
+                .clipShape(RoundedRectangle(cornerRadius: 9))
+        }
     }
 
     private func telemetryCard(title: String, value: String, color: Color) -> some View {

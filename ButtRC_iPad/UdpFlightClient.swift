@@ -27,6 +27,7 @@ final class UdpFlightClient: ObservableObject {
     var emg: Int = 1000
     var gyroEn: Bool = false
     var autoTrimEn: Bool = false
+    var ch6CenterMode: Int = 0 // 0=MID(1500us/0°), 1=DOWN(1000us/-2.5°), 2=UP(2000us/+2.5°)
 
     private var pendingCmd: UInt8 = 0x00
     private var pendingCmdBurst: Int = 0
@@ -100,6 +101,7 @@ final class UdpFlightClient: ObservableObject {
         var auxFlags: UInt8 = 0x80 // Bit 7: AUX flags valid
         if gyroEn { auxFlags |= 0x01 }
         if autoTrimEn { auxFlags |= 0x02 }
+        auxFlags |= UInt8((ch6CenterMode & 0x03) << 2)
 
         var pkt = Data(count: 14)
         pkt[0] = UInt8((a >> 8) & 0xFF); pkt[1] = UInt8(a & 0xFF)
