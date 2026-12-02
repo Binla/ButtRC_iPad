@@ -4,6 +4,8 @@ struct ContentView: View {
     @StateObject private var udp = UdpFlightClient()
     @State private var isArmedSwitch: Bool = false
     @State private var isRescueSwitch: Bool = false
+    @State private var isGyroEnSwitch: Bool = false
+    @State private var isAutoTrimSwitch: Bool = false
     @State private var thrPercent: Int = 0
 
     var body: some View {
@@ -40,13 +42,43 @@ struct ContentView: View {
 
                     Spacer()
 
+                    // GYRO EN (CH9) 自穩開關
+                    Button {
+                        isGyroEnSwitch.toggle()
+                        udp.gyroEn = isGyroEnSwitch
+                    } label: {
+                        Text(isGyroEnSwitch ? "🧭 GYRO: ON" : "GYRO: OFF")
+                            .font(.system(size: 13, weight: .bold))
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 8)
+                            .background(isGyroEnSwitch ? Color.cyan.opacity(0.28) : Color.white.opacity(0.08))
+                            .foregroundColor(isGyroEnSwitch ? .cyan : .white)
+                            .overlay(Capsule().stroke(isGyroEnSwitch ? Color.cyan : Color.white.opacity(0.3), lineWidth: 1.5))
+                            .clipShape(Capsule())
+                    }
+
+                    // AUTO TRIM (CH10) 自動配平開關
+                    Button {
+                        isAutoTrimSwitch.toggle()
+                        udp.autoTrimEn = isAutoTrimSwitch
+                    } label: {
+                        Text(isAutoTrimSwitch ? "⚖️ AUTO TRIM: ON" : "AUTO TRIM: OFF")
+                            .font(.system(size: 13, weight: .bold))
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 8)
+                            .background(isAutoTrimSwitch ? Color.purple.opacity(0.35) : Color.white.opacity(0.08))
+                            .foregroundColor(isAutoTrimSwitch ? Color(red: 0.85, green: 0.65, blue: 1.0) : .white)
+                            .overlay(Capsule().stroke(isAutoTrimSwitch ? Color.purple : Color.white.opacity(0.3), lineWidth: 1.5))
+                            .clipShape(Capsule())
+                    }
+
                     // BAT LOW 保護切換
                     Button {
                         udp.toggleBatLowProtect()
                     } label: {
                         Text(udp.batLowEnable ? "🛡️ BAT: ON" : "⚠️ BAT: OFF")
-                            .font(.system(size: 14, weight: .bold))
-                            .padding(.horizontal, 14)
+                            .font(.system(size: 13, weight: .bold))
+                            .padding(.horizontal, 12)
                             .padding(.vertical, 8)
                             .background(udp.batLowEnable ? Color.green.opacity(0.25) : Color.gray.opacity(0.25))
                             .foregroundColor(udp.batLowEnable ? .green : .white)

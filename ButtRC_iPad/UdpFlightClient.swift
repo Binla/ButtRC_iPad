@@ -12,6 +12,8 @@ final class UdpFlightClient: ObservableObject {
     @Published var batLowEnable: Bool = false
     @Published var isFlipMode: Bool = false
     @Published var isUsbPower: Bool = false
+    @Published var isFcGyroEn: Bool = false
+    @Published var isFcAutoTrimEn: Bool = false
     @Published var actualFreqHz: Double = 0.0
     @Published var pitchDeg: Int = 0
     @Published var rollDeg: Int = 0
@@ -23,6 +25,8 @@ final class UdpFlightClient: ObservableObject {
     var rud: Int = 1500
     var arm: Int = 1000
     var emg: Int = 1000
+    var gyroEn: Bool = false
+    var autoTrimEn: Bool = false
 
     private var pendingCmd: UInt8 = 0x00
     private var pendingCmdBurst: Int = 0
@@ -93,6 +97,10 @@ final class UdpFlightClient: ObservableObject {
         let ar = UInt16(max(1000, min(2000, arm)))
         let em = UInt16(max(1000, min(2000, emg)))
 
+        var auxFlags: UInt8 = 0x80 // Bit 7: AUX flags valid
+        if gyroEn { auxFlags |= 0x01 }
+        if autoTrimEn { auxFlags |= 0x02 }
+
         var pkt = Data(count: 14)
         pkt[0] = UInt8((a >> 8) & 0xFF); pkt[1] = UInt8(a & 0xFF)
         pkt[2] = UInt8((e >> 8) & 0xFF); pkt[3] = UInt8(e & 0xFF)
@@ -101,7 +109,7 @@ final class UdpFlightClient: ObservableObject {
         pkt[8] = UInt8((ar >> 8) & 0xFF); pkt[9] = UInt8(ar & 0xFF)
         pkt[10] = UInt8((em >> 8) & 0xFF); pkt[11] = UInt8(em & 0xFF)
         pkt[12] = cmdByte
-        pkt[13] = 0x00
+        pkt[13] = auxFlags
 
         conn.send(content: pkt, completion: .contentProcessed { _ in })
     }
@@ -141,6 +149,8 @@ final class UdpFlightClient: ObservableObject {
             self.batLowEnable = (flags & (1 << 3)) != 0
             self.isFlipMode = (flags & (1 << 4)) != 0
             self.isUsbPower = (flags & (1 << 5)) != 0
+            self.isFcGyroEn = (flags & (1 << 6)) != 0
+            self.isFcAutoTrimEn = (flags & (1 << 7)) != 0
             self.actualFreqHz = Double(freq10) / 10.0
             self.pitchDeg = pDeg
             self.rollDeg = rDeg
